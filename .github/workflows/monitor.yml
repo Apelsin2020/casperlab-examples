@@ -1,0 +1,22 @@
+name: Check CasperLab account
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    environment: monitoring
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --no-index -r requirements.txt
+      - name: Fail on low balance or service expiry
+        env:
+          CASPERLAB_API_TOKEN: ${{ secrets.CASPERLAB_API_TOKEN }}
+        run: python -m examples.monitor --minimum 500 --days 7 --quiet

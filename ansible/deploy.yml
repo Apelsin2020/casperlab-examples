@@ -1,0 +1,25 @@
+---
+- name: Deploy a static page to a single selected Nginx server
+  hosts: casperlab_vps
+  gather_facts: false
+  tasks:
+    - name: Verify the selected host before connecting
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'casperlab_' ~ (vm_id | string)
+          - ansible_check_mode or (apply_deploy | default(false) | bool)
+    - name: Verify that the existing web root is a directory
+      ansible.builtin.stat:
+        path: /var/www/html
+      register: webroot
+    - name: Require an existing web root
+      ansible.builtin.assert:
+        that: webroot.stat.isdir | default(false)
+    - name: Deploy a standalone page without replacing the index
+      become: true
+      ansible.builtin.copy:
+        src: files/casperlab-demo.html
+        dest: /var/www/html/casperlab-demo.html
+        mode: "0644"
+        backup: true

@@ -1,0 +1,17 @@
+---
+- name: Publish one DNS record
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Require preview or explicit approval
+      ansible.builtin.assert:
+        that: ansible_check_mode or (apply_dns | default(false) | bool)
+
+    - name: Ensure the exact IPv4 record exists
+      casperlab.cloud.dns_record:
+        domain_id: "{{ domain_id }}"
+        type: A
+        subdomain: "{{ subdomain }}"
+        content: "{{ ipv4 }}"
+        previous_content: "{{ old_ipv4 | default(omit) }}"
